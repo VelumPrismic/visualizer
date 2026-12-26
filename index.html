@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Scale Visualizer</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <div>
+      <h1>Human Scale Visualizer</h1>
+      <p>Proportional approximation, not an anatomical or medical model</p>
+    </div>
+  </div>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="View" id="viewSeg" data-on="2">
+      <button type="button" data-v="2" aria-pressed="true">2D</button>
+      <button type="button" data-v="3" aria-pressed="false">3D</button>
+    </div>
+    <div class="seg" role="group" aria-label="Units" id="units">
+      <button type="button" data-v="m">cm / kg</button>
+      <button type="button" data-v="i">ft / lb</button>
+    </div>
+    <label class="select"><span class="sr">Reference object</span>
+      <select id="refSel">
+        <option value="none">No reference</option>
+        <option value="door">Doorway, 200 cm</option>
+        <option value="bike">Bicycle</option>
+        <option value="car">Compact car</option>
+      </select>
+    </label>
+    <button type="button" id="rulerBtn">Ruler</button>
+    <button type="button" class="primary" id="shareBtn"><span id="shareText">Copy link</span></button>
+  </div>
+</header>
+
+<main>
+  <div class="stage-wrap">
+    <svg id="stage" role="img" aria-label="Height comparison stage">
+      <g id="gGrid" aria-hidden="true"></g>
+      <g id="gRef" aria-hidden="true"></g>
+      <g id="gGuide" aria-hidden="true"><line class="guide" id="guide"/></g>
+      <g id="gPeople"></g>
+    </svg>
+    <canvas id="stage3d" tabindex="0" aria-label="3D room. Arrow keys rotate, plus and minus zoom"></canvas>
+    <div id="labels3d" aria-hidden="true"></div>
+    <div class="hud"><span>Drag to rotate, scroll or pinch to zoom</span><button type="button" id="homeBtn">Reset view</button></div>
+  </div>
+
+  <aside>
+    <div class="people">
+      <div id="tabs" role="group" aria-label="People"></div>
+      <button type="button" class="icon" id="addBtn" aria-label="Add person" title="Add person">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div id="editor"></div>
+    <div class="foot">
+      <button type="button" class="quiet" id="resetBtn">Reset lineup</button>
+      <p>BMI is weight ÷ height². It doesn't reflect muscle or body composition. Body widths are estimated, and reference objects are typical sizes.</p>
+    </div>
+  </aside>
+</main>
+
+<div id="toast" role="status"></div>
+<input id="shareUrl" aria-label="Share link" readonly hidden>
+
+<script src="geometry.js"></script>
+<script src="app.js"></script>
+<script src="view3d.js"></script>
+</body>
+</html>

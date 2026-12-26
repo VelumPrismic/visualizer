@@ -1,0 +1,201 @@
+/* =====================================================================
+   A printed measurement sheet: paper, ink, ruled lines, square corners.
+   Yellow belongs to the measuring tape and its guide, nothing else.
+   ===================================================================== */
+:root{
+  --paper:#141516; --wall:#191a1c; --sunk:#27292b;
+  --ink:#ecece8; --ink-2:#c0c2c4; --muted:#95989d;
+  --rule:#ffffff22; --grid:#ffffff0b; --grid-major:#ffffff1d; --outline:#7b7e84;
+  --tape:#dfb43a; --tape-ink:#241c04;
+  --ease:cubic-bezier(.2,.7,.2,1); --fast:140ms; --slow:420ms;
+  --face:"DIN Alternate","Bahnschrift","Roboto Condensed","Barlow","Arial Narrow",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--face);font-variant-numeric:tabular-nums}
+h1{font-size:20px;font-weight:600;margin:0;line-height:1.2}
+p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
+
+/* ---------- Controls: square, ruled, ink fills from the bottom on hover ---------- */
+button,input,select{font:inherit;color:inherit;border-radius:2px}
+button,select,input[type=text],input[type=number],#shareUrl{height:36px;border:1px solid var(--rule);background-color:transparent;padding:0 12px;
+  transition:background-color var(--fast) var(--ease),border-color var(--fast) var(--ease),color var(--fast) var(--ease),transform var(--fast) var(--ease)}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+button:hover:not(:disabled){background-color:var(--sunk)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.35;cursor:not-allowed}
+input:hover,select:hover{border-color:var(--ink)}
+/* Own chevron, with room so it never crowds the text */
+select{-webkit-appearance:none;appearance:none;padding-right:40px;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:right 17px center,right 12px center;background-size:5px 5px;background-repeat:no-repeat}
+select option{background:var(--wall);color:var(--ink)}
+/* No native spinner arrows; arrow keys and the sliders still step values */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#rulerBtn[aria-pressed="true"]{background-color:var(--sunk);border-color:var(--ink)}
+.primary{background-color:var(--ink);border-color:var(--ink);color:var(--paper);min-width:104px}
+.primary:hover:not(:disabled){background-color:var(--ink-2)}
+.primary.done{background-color:var(--tape);border-color:var(--tape);color:var(--tape-ink)}
+.quiet{border:0;padding:0;height:36px;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px}
+.quiet:hover:not(:disabled){background-color:transparent;color:var(--ink);text-decoration-color:currentColor}
+
+/* Text switches with a sliding underline */
+.seg{display:grid;grid-template-columns:1fr 1fr;position:relative;border-bottom:1px solid var(--rule)}
+.seg button{border:0;background:none;color:var(--muted);height:35px}
+.seg button:hover:not(:disabled){color:var(--ink)}
+.seg button[aria-pressed="true"]{color:var(--ink)}
+.seg::after,#tabs::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;background:var(--ink);transition:transform var(--slow) var(--ease),width var(--slow) var(--ease)}
+.seg::after{width:50%}
+.seg[data-on="i"]::after{transform:translateX(100%)}
+
+/* ---------- Layout: regions split by rules, no floating cards ---------- */
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:12px 24px;border-bottom:1px solid var(--ink)}
+.brand p{color:var(--muted);font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;align-items:start}
+.stage-wrap{position:sticky;top:0;background:var(--wall);border-right:1px solid var(--rule)}
+#stage{display:block;width:100%;height:calc(100vh - 69px);min-height:460px}
+aside{min-width:0;padding:0 24px 24px}
+
+/* ---------- People tabs ---------- */
+.people{display:flex;gap:16px;align-items:center;padding-top:12px}
+#tabs{flex:1;min-width:0;display:flex;position:relative;border-bottom:1px solid var(--rule)}
+#tabs::after{width:calc(100%/var(--n,3));transform:translateX(calc(var(--i,0)*100% + var(--dx,0px)));background:var(--c,var(--ink))}
+.tab{flex:1;min-width:0;height:36px;border:0;color:var(--muted);padding:0 8px}
+.tab{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.tab.drag{cursor:grabbing;position:relative;z-index:1;background-color:var(--sunk);transition:none}
+#tabs.dragging::after{transition:none}
+.tab span{overflow:hidden;text-overflow:ellipsis}
+.tab[aria-pressed="true"]{color:var(--ink)}
+
+/* ---------- Editor: 16px between groups, one right-hand unit column ---------- */
+#editor{overflow-x:clip;margin:0 -8px;padding:0 8px}
+.card{padding-top:16px}
+.card>*{animation:slide var(--slow) var(--ease) both}
+.card>:nth-child(2){animation-delay:40ms}
+.card>:nth-child(3){animation-delay:80ms}
+.card>:nth-child(4){animation-delay:120ms}
+.card>:nth-child(5){animation-delay:160ms}
+.card>:nth-child(6){animation-delay:200ms}
+.card>:nth-child(n+7){animation-delay:240ms}
+@keyframes slide{from{opacity:0;transform:translateX(var(--from,24px))}}
+.card.still>*{animation:none}
+.head{display:flex;gap:16px;align-items:center}
+.head input{flex:1;min-width:0;font-size:18px}
+.colors{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.swatch{width:32px;height:24px;padding:0;border:0;flex:none}
+.swatch:hover:not(:disabled){transform:translateY(-2px)}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--ink)}
+/* The native colour picker sits invisibly over the word "Custom" */
+.custom{position:relative;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px;line-height:24px}
+.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.custom:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+
+.field{margin-top:16px;padding-top:16px;border-top:1px solid var(--rule)}
+.field-top{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:36px;margin-bottom:8px}
+.field-top label{color:var(--ink-2)}
+.value{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.value .unit{width:40px}
+.value .unit:not(:last-child){width:24px;margin-right:8px}
+input[type=number]{width:72px;text-align:right;font-size:20px;color:var(--ink);padding:0 8px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:24px;margin:0;background:none;cursor:ew-resize}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--ink) var(--fill),var(--rule) var(--fill))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:18px;margin-top:-8px;background:var(--ink);border:0;border-radius:1px;transition:transform var(--fast) var(--ease)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.5,1.2)}
+input[type=range]::-moz-range-track{height:2px;background:var(--rule)}
+input[type=range]::-moz-range-progress{height:2px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:6px;height:18px;background:var(--ink);border:0;border-radius:1px}
+
+.bmi,.build{margin-top:16px;padding-top:16px;border-top:1px solid var(--ink)}
+.bmi-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;color:var(--ink-2)}
+.bmi strong{font-size:32px;font-weight:600;line-height:1;color:var(--ink)}
+.note{color:var(--muted);font-size:13px;margin-top:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--ink-2)}
+.row select{width:160px}
+details{margin-top:16px}
+summary{display:flex;justify-content:space-between;align-items:center;height:36px;cursor:pointer;color:var(--ink-2);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"Show";color:var(--muted)}
+details[open] summary::after{content:"Hide"}
+details[open]>.field{animation:slide var(--slow) var(--ease) both}
+details[open]>.field:nth-of-type(2){animation-delay:60ms}
+details[open]>.field:nth-of-type(3){animation-delay:120ms}
+.foot{margin-top:16px;padding-top:16px;border-top:1px solid var(--rule);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.foot p{color:var(--muted);font-size:13px}
+
+/* ---------- Stage ---------- */
+#stage text{fill:var(--muted);stroke:none;font:13px var(--face)}
+#stage text.name{fill:var(--ink);font-size:16px;font-weight:600}
+#stage text.tag{fill:var(--ink);font-size:17px;font-weight:600}
+#stage .grid,#stage .major,#stage .floor,#stage .tick{stroke-width:1;shape-rendering:crispEdges;stroke-linecap:butt}
+.grid{stroke:var(--grid)}
+.major{stroke:var(--grid-major)}
+.floor{stroke:var(--ink)}
+.tape{fill:var(--tape);stroke:none}
+.tick{stroke:var(--tape-ink)}
+#stage text.tape-num{fill:var(--tape-ink)}
+/* The tape unrolls up the wall on load */
+#gGrid{animation:unroll 900ms var(--ease) both}
+@keyframes unroll{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.guide{stroke-width:1;fill:none;shape-rendering:crispEdges;transition:stroke var(--slow) var(--ease)}
+.person{cursor:pointer}
+.figure{stroke:none;transition:fill var(--slow) var(--ease)}
+.figure *{stroke:none}
+#stage .person:not(.on) text.name{fill:var(--muted)}
+.hmark{opacity:0;transform:translateY(-16px);transition:opacity var(--slow) var(--ease),transform var(--slow) var(--ease)}
+.hmark.landed{opacity:1;transform:none}
+.mark-line{stroke-width:2;fill:none;transition:stroke var(--slow) var(--ease)}
+/* Reference objects sketch themselves in */
+.ref-art path,.ref-art circle{stroke:var(--outline);fill:none;stroke-dasharray:1;animation:draw 1100ms var(--ease) both}
+.ref-art .ref-fill{fill:var(--sunk);animation:draw 1100ms var(--ease) both,ink-in 700ms 500ms var(--ease) both}
+.ref-art text{animation:ink-in 500ms 600ms var(--ease) both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ink-in{from{fill-opacity:0;opacity:0}}
+
+#toast{position:fixed;left:50%;bottom:24px;z-index:20;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:2px;background:var(--ink);color:var(--paper);
+  opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity var(--slow) var(--ease),transform var(--slow) var(--ease)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#shareUrl{position:fixed;left:16px;right:16px;bottom:80px;z-index:20;background:var(--wall)}
+
+@media (max-width:860px){
+  .bar{padding:12px}
+  main{grid-template-columns:minmax(0,1fr)}
+  .stage-wrap{z-index:5;border-right:0;border-bottom:1px solid var(--ink)}
+  #stage{height:48vh;min-height:280px}
+  aside{padding:0 12px 24px}
+}
+@media (max-height:520px){ .stage-wrap{position:static} #stage{height:88vh;min-height:300px} }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+.icon{width:36px;padding:0;flex:none}
+.icon svg{width:18px;height:18px}
+
+/* ---------- 3D room: sits over the chart and crossfades in ---------- */
+.seg[data-on="3"]::after{transform:translateX(100%)}
+#viewSeg button{min-width:44px}
+#stage{transition:opacity var(--slow) var(--ease),visibility var(--slow)}
+#stage3d,#labels3d,.hud{position:absolute;opacity:0;visibility:hidden;transition:opacity var(--slow) var(--ease),visibility var(--slow)}
+#stage3d,#labels3d{inset:0;width:100%;height:100%}
+#stage3d{display:block;cursor:grab;touch-action:pan-y}
+#stage3d:active{cursor:grabbing}
+#stage3d:focus-visible{outline-offset:-2px}
+#labels3d{pointer-events:none;overflow:hidden}
+#labels3d div{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;white-space:nowrap;line-height:1.25}
+#labels3d .tag{color:var(--muted);font-size:13px;text-shadow:0 1px 3px var(--wall)}
+#labels3d .tag span+span{color:var(--ink);font-size:17px;font-weight:600}
+#labels3d .tag.on span:first-child{color:var(--ink);font-weight:600}
+#labels3d .num{font-size:13px;color:var(--muted)}
+.hud{left:16px;right:16px;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--muted);font-size:13px;pointer-events:none}
+.hud button{pointer-events:auto;background-color:var(--wall);color:var(--ink);margin-left:auto}
+.three #stage{opacity:0;visibility:hidden}
+.three #stage3d,.three #labels3d,.three .hud{opacity:1;visibility:visible}
+@media (max-width:600px){ .hud span{display:none} }
+@media (max-width:430px){ .tools{gap:8px} #refSel{width:184px;padding-left:8px;padding-right:28px} #rulerBtn{padding:0 8px} .primary{min-width:0;padding:0 8px} }
